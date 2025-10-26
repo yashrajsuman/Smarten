@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { GameSelection } from '@/lib/progress';
 import { AlgorithmVisualizer } from './AlgorithmVisualizer';
 import { DataStructureBuilder } from './DataStructureBuilder';
@@ -33,6 +33,36 @@ export const GameRouter: React.FC<GameRouterProps> = ({ selection, onComplete })
       // ignore speech errors silently
     }
   }, [subject, topic, subtopic, level]);
+
+  // Display spoken text as on-screen caption while speechService is speaking
+  const [caption, setCaption] = useState<string | null>(null);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+
+  useEffect(() => {
+    const onText = (text: string) => {
+      if (!text || text.trim().length === 0) {
+        setCaption(null);
+      } else {
+        setCaption(text);
+      }
+    };
+    const onStart = () => setIsSpeaking(true);
+    const onEnd = () => {
+      setIsSpeaking(false);
+      // keep caption briefly then clear for a smoother UX
+      setTimeout(() => setCaption(null), 600);
+    };
+
+    speechService.addListener('text', onText);
+    speechService.addListener('start', onStart);
+    speechService.addListener('end', onEnd);
+
+    return () => {
+      speechService.removeListener('text', onText);
+      speechService.removeListener('start', onStart);
+      speechService.removeListener('end', onEnd);
+    };
+  }, []);
 
   const getGameForSelection = () => {
 
@@ -116,6 +146,15 @@ export const GameRouter: React.FC<GameRouterProps> = ({ selection, onComplete })
   return (
     <div className="w-full h-full">
       {getGameForSelection()}
+
+      {/* on-screen caption for speech */}
+      {caption && (
+        <div className="fixed left-1/2 transform -translate-x-1/2 bottom-20 z-50 pointer-events-none">
+          <div className="bg-black/80 text-white px-4 py-2 rounded-md max-w-3xl text-center shadow-lg text-sm md:text-base">
+            {caption}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

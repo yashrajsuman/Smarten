@@ -3,6 +3,8 @@ export class SpeechService {
   private synthesis: SpeechSynthesis;
   private currentUtterance: SpeechSynthesisUtterance | null = null;
   private isEnabled: boolean = true;
+  // simple event listeners for UI subscriptions
+  private listeners: Record<string, Set<(...args: any[]) => void>> = {};
 
   constructor() {
     this.synthesis = window.speechSynthesis;
@@ -51,6 +53,8 @@ export class SpeechService {
     }
 
     this.currentUtterance = utterance;
+    this.emit('text', text);
+    this.emit('start');
     this.synthesis.speak(utterance);
   }
 
@@ -78,7 +82,8 @@ export class SpeechService {
             || voices[0];
           utterance.voice = preferred;
         }
-        utterance.onend = () => { onEnd?.(); };
+        utterance.onstart = () => { this.emit('start'); this.emit('text', text); };
+        utterance.onend = () => { onEnd?.(); this.emit('end'); };
         this.currentUtterance = utterance;
         this.synthesis.speak(utterance);
       };
@@ -455,6 +460,24 @@ export class SpeechService {
       this.synthesis.cancel();
     }
     this.currentUtterance = null;
+    this.emit('end');
+    this.emit('text', '');
+  }
+
+  // --- Listener API ---
+  addListener(event: string, cb: (...args: any[]) => void) {
+    if (!this.listeners[event]) this.listeners[event] = new Set();
+    this.listeners[event].add(cb);
+  }
+
+  removeListener(event: string, cb: (...args: any[]) => void) {
+    this.listeners[event]?.delete(cb);
+  }
+
+  private emit(event: string, ...args: any[]) {
+    this.listeners[event]?.forEach((cb) => {
+      try { cb(...args); } catch (e) { console.error('SpeechService listener error', e); }
+    });
   }
 
   pause(): void {

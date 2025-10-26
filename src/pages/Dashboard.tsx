@@ -3,6 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
+import { useProgress } from "@/lib/progress";
 import { 
   BookOpen, 
   Trophy, 
@@ -22,6 +23,7 @@ import { Link } from "react-router-dom";
 export const Dashboard = () => {
   const [user, setUser] = useState<any>(null);
     const navigate = useNavigate();
+    const data = useProgress();
   
     // ✅ Fetch user session
     useEffect(() => {
@@ -76,9 +78,9 @@ export const Dashboard = () => {
             <Zap className="h-4 w-4 text-blue-600" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-blue-600">2,450</div>
+            <div className="text-2xl font-bold text-blue-600">{data.xp}</div>
             <p className="text-xs text-muted-foreground">
-              +180 this week
+              +1 this week
             </p>
           </CardContent>
         </Card>
@@ -89,9 +91,9 @@ export const Dashboard = () => {
             <Target className="h-4 w-4 text-green-600" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-green-600">24</div>
+            <div className="text-2xl font-bold text-green-600">{data.gamesPlayed}</div>
             <p className="text-xs text-muted-foreground">
-              +3 today
+              +1 today
             </p>
           </CardContent>
         </Card>
@@ -102,7 +104,7 @@ export const Dashboard = () => {
             <TrendingUp className="h-4 w-4 text-purple-600" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-purple-600">7 Days</div>
+            <div className="text-2xl font-bold text-purple-600">1 Days</div>
             <p className="text-xs text-muted-foreground">
               Keep it up!
             </p>
@@ -115,7 +117,7 @@ export const Dashboard = () => {
             <Clock className="h-4 w-4 text-orange-600" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-orange-600">4.5h</div>
+            <div className="text-2xl font-bold text-orange-600">1.5h</div>
             <p className="text-xs text-muted-foreground">
               This week
             </p>
