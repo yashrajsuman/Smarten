@@ -72,7 +72,7 @@ export const AIAssistant = () => {
     }
 
     const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${GEMINI_API_KEY}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -83,7 +83,12 @@ export const AIAssistant = () => {
                 {
                   text: `You are an educational AI assistant.
 Explain clearly, step by step, with examples when useful.
-
+Rules:
+- DO NOT use markdown
+- DO NOT use headings like ### or ---
+- DO NOT use bullet symbols like *, -, #
+- Respond in plain text only
+- Use short paragraphs
 Question: ${message}`
                 }
               ]
@@ -98,6 +103,7 @@ Question: ${message}`
     );
 
     const data = await response.json();
+    // console.log(data)
     return (
       data?.candidates?.[0]?.content?.parts?.[0]?.text ||
       "No response"

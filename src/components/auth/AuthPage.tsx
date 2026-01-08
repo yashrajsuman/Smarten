@@ -7,7 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BookOpen, Brain, Star, Trophy } from "lucide-react";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
-import { supabase } from "@/supabaseClient";  // ✅ Import client
+import { supabase } from "@/supabaseClient";  
 
 export const AuthPage = () => {
   const [isLoading, setIsLoading] = useState(false);
